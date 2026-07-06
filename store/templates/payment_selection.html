@@ -4,6 +4,61 @@
 {% block content %}
   <h1 class="page-title">Checkout</h1>
 
+  {% include 'checkout_steps.html' %}
+
+  <div class="checkout-layout checkout-flow">
+    <section class="checkout-main checkout-panel">
+      <div class="section-head">
+        <h2 class="section-title">Payment Method</h2>
+      </div>
+
+      <form method="post" action="{% url 'payment_select' %}" class="checkout-form">
+        {% csrf_token %}
+        <div class="payment-methods">
+          <label class="payment-option">
+            <input type="radio" name="payment_method" value="COD" {% if selected_payment == 'COD' %}checked{% endif %}>
+            <span>
+              <strong>Cash on Delivery</strong>
+              <small>Pay when you receive your order.</small>
+            </span>
+          </label>
+
+          <label class="payment-option disabled">
+            <input type="radio" name="payment_method" value="UPI" disabled>
+            <span>
+              <strong>UPI</strong>
+              <small>Coming soon.</small>
+            </span>
+          </label>
+
+          <label class="payment-option disabled">
+            <input type="radio" name="payment_method" value="CARD" disabled>
+            <span>
+              <strong>Credit/Debit Card</strong>
+              <small>Coming soon.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="checkout-actions">
+          <a class="btn" href="{% url 'checkout' %}">Back to Shipping</a>
+          <button class="btn primary" type="submit">Review Order</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="checkout-summary">
+      <h2 class="section-title">Order Summary</h2>
+      <p class="summary-row"><span>Subtotal</span><strong>&#8377;{{ subtotal|floatformat:2 }}</strong></p>
+      <p class="summary-row"><span>Delivery</span><strong>{% if delivery_fee %}&#8377;{{ delivery_fee|floatformat:2 }}{% else %}Free{% endif %}</strong></p>
+      <p class="summary-row"><span>Tax</span><strong>&#8377;{{ tax_amount|floatformat:2 }}</strong></p>
+      <p class="summary-total"><span>Grand Total</span><strong>&#8377;{{ total|floatformat:2 }}</strong></p>
+    </aside>
+  </div>
+
+  {% comment %}
+  <h1 class="page-title">Checkout</h1>
+
   <div class="checkout-layout">
     <div class="checkout-main">
       <h2 class="section-title">Select payment method</h2>
@@ -47,5 +102,6 @@
       <p class="summary-note">You will place the order with Cash on Delivery.</p>
     </aside>
   </div>
+  {% endcomment %}
 {% endblock %}
 

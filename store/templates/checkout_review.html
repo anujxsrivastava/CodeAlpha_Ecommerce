@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Review Order - E-commerce{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">Checkout</h1>
+
+  {% include 'checkout_steps.html' %}
+
+  <div class="checkout-layout checkout-flow">
+    <section class="checkout-main checkout-panel">
+      <div class="section-head">
+        <h2 class="section-title">Review Order</h2>
+      </div>
+
+      <div class="review-grid">
+        <section class="review-box">
+          <div class="review-box-head">
+            <h3>Shipping Address</h3>
+            <a href="{% url 'checkout' %}">Edit</a>
+          </div>
+          <p><strong>{{ shipping_address.full_name }}</strong></p>
+          <p>{{ shipping_address.address_line }}</p>
+          <p>{{ shipping_address.city }}, {{ shipping_address.state }} - {{ shipping_address.pincode }}</p>
+          <p>{{ shipping_address.phone }}</p>
+        </section>
+
+        <section class="review-box">
+          <div class="review-box-head">
+            <h3>Payment Method</h3>
+            <a href="{% url 'payment_select' %}">Edit</a>
+          </div>
+          <p><strong>{% if payment_method == 'COD' %}Cash on Delivery{% else %}{{ payment_method }}{% endif %}</strong></p>
+          <p>Payment will be collected when the order is delivered.</p>
+        </section>
+      </div>
+
+      <section class="review-box review-items">
+        <h3>Items</h3>
+        {% for item in items %}
+          <div class="review-item">
+            <img src="{{ item.product.display_image_url }}" alt="{{ item.product.name }}" onerror="this.onerror=null;this.src='{{ item.product.display_image_fallback_url }}';">
+            <div>
+              <strong>{{ item.product.name }}</strong>
+              <span>Qty {{ item.quantity }} x &#8377;{{ item.product.price|floatformat:2 }}</span>
+            </div>
+            <b>&#8377;{{ item.line_total|floatformat:2 }}</b>
+          </div>
+        {% endfor %}
+      </section>
+
+      <form method="post" action="{% url 'place_order' %}" class="checkout-actions place-order-form">
+        {% csrf_token %}
+        <a class="btn" href="{% url 'payment_select' %}">Back to Payment</a>
+        <button class="btn primary" type="submit">Place Order</button>
+      </form>
+    </section>
+
+    <aside class="checkout-summary">
+      <h2 class="section-title">Order Summary</h2>
+      <p class="summary-row"><span>Subtotal</span><strong>&#8377;{{ subtotal|floatformat:2 }}</strong></p>
+      <p class="summary-row"><span>Delivery</span><strong>{% if delivery_fee %}&#8377;{{ delivery_fee|floatformat:2 }}{% else %}Free{% endif %}</strong></p>
+      <p class="summary-row"><span>Tax</span><strong>&#8377;{{ tax_amount|floatformat:2 }}</strong></p>
+      <p class="summary-total"><span>Grand Total</span><strong>&#8377;{{ total|floatformat:2 }}</strong></p>
+    </aside>
+  </div>
+{% endblock %}

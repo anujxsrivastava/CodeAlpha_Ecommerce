@@ -6,20 +6,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}E-commerce{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
 </head>
 <body>
-
   <header class="site-header">
     <nav class="nav">
       <a class="brand" href="{% url 'home' %}">E-commerce</a>
+
       <form class="nav-search" method="get" action="{% url 'home' %}" role="search">
         <input class="nav-search-input" type="search" name="q" placeholder="Search products..." value="{{ request.GET.q|default:'' }}">
         <button class="nav-search-btn" type="submit">Search</button>
       </form>
+
       <div class="nav-right">
-        <a class="nav-link" href="{% url 'cart_detail' %}">Cart</a>
+        <a class="nav-link" href="{% url 'home' %}">Home</a>
+        <a class="nav-link" href="{% url 'order_history' %}">Orders</a>
+        <a class="nav-link cart-link" href="{% url 'cart_detail' %}">
+          Cart
+          <span class="cart-count">{% if user.is_authenticated %}{{ user.cart.items.count }}{% else %}0{% endif %}</span>
+        </a>
+
+
         {% if user.is_authenticated %}
-          <a class="nav-link" href="{% url 'order_history' %}">Orders</a>
           <a class="nav-link" href="{% url 'logout' %}">Logout</a>
         {% else %}
           <a class="nav-link" href="{% url 'login' %}">Login</a>
@@ -39,6 +47,50 @@
 
     {% block content %}{% endblock %}
   </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-col">
+          <h3>About</h3>
+          <p class="footer-text">We build a simple, modern shopping experience for your favorite products.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Contact</h3>
+          <ul class="footer-links">
+            <li><a href="#">Email</a></li>
+            <li><a href="#">Support</a></li>
+            <li><a href="#">Locations</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Policies</h3>
+          <ul class="footer-links">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms</a></li>
+            <li><a href="#">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Social Media</h3>
+          <ul class="footer-links">
+            <li><a href="#">Instagram</a></li>
+            <li><a href="#">Twitter/X</a></li>
+            <li><a href="#">Facebook</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span class="footer-copy">&copy; {% now "Y" %} E-commerce. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
+
+
 

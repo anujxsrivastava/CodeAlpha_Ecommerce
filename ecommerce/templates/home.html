@@ -2,16 +2,135 @@
 {% block title %}Home - E-commerce{% endblock %}
 
 {% block content %}
-  <section class="hero">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <div class="hero-kicker">Summer Sale</div>
-        <h1 class="hero-title">Best Tech Deals on Laptops, Phones & More</h1>
-        <p class="hero-subtitle">Shop curated electronics, accessories, fashion essentials, and books with fast checkout.</p>
-        <a class="btn primary" href="#best-deals">Shop Now</a>
+  <section class="hero" aria-label="Promotions">
+    <div class="hero-carousel" id="heroCarousel" data-interval="4500">
+      <div class="hero-track">
+        <article class="hero-slide active" data-slide-index="0" aria-hidden="false">
+          <div class="hero-slide-inner" style="background-image:url('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1600&q=80')">
+            <div class="hero-copy">
+              <div class="hero-kicker">Summer Sale</div>
+              <h1 class="hero-title">Up to 60% OFF</h1>
+              <p class="hero-subtitle">Save big on top-rated laptops, smartphones & accessories.</p>
+              <div class="hero-cta-row">
+                <a class="btn primary" href="#best-deals">Shop Electronics</a>
+                <a class="btn" href="{% url 'home' %}?q=laptop">Browse Laptops</a>
+              </div>
+            </div>
+            <div class="hero-highlights" aria-label="Highlights">
+              <div class="highlight">
+                <div class="highlight-title">Fast Checkout</div>
+                <div class="highlight-sub">Order in minutes</div>
+              </div>
+              <div class="highlight">
+                <div class="highlight-title">Real-Time Stock</div>
+                <div class="highlight-sub">Live availability</div>
+              </div>
+              <div class="highlight">
+                <div class="highlight-title">Secure Payments</div>
+                <div class="highlight-sub">Multiple options</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="hero-slide" data-slide-index="1" aria-hidden="true">
+          <div class="hero-slide-inner" style="background-image:url('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1600&q=80')">
+            <div class="hero-copy">
+              <div class="hero-kicker">New Arrivals</div>
+              <h1 class="hero-title">Tech That Keeps Up</h1>
+              <p class="hero-subtitle">Discover the latest deals across gadgets, books & lifestyle.</p>
+              <div class="hero-cta-row">
+                <a class="btn primary" href="#best-deals">Shop New</a>
+                <a class="btn" href="{% url 'home' %}?category=Books">Explore Books</a>
+              </div>
+            </div>
+            <div class="hero-highlights" aria-label="Highlights">
+              <div class="highlight">
+                <div class="highlight-title">Top Rated</div>
+                <div class="highlight-sub">Customer favorites</div>
+              </div>
+              <div class="highlight">
+                <div class="highlight-title">Easy Returns</div>
+                <div class="highlight-sub">Hassle-free</div>
+              </div>
+              <div class="highlight">
+                <div class="highlight-title">Weekly Drops</div>
+                <div class="highlight-sub">Fresh offers</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="hero-slide" data-slide-index="2" aria-hidden="true">
+          <div class="hero-slide-inner" style="background-image:url('https://images.unsplash.com/photo-1586201375761-83865001e31e?auto=format&fit=crop&w=1600&q=80')">
+            <div class="hero-copy">
+              <div class="hero-kicker">Best Sellers</div>
+              <h1 class="hero-title">Must-Have Essentials</h1>
+              <p class="hero-subtitle">Up your daily setup with trusted products at great prices.</p>
+              <div class="hero-cta-row">
+                <a class="btn primary" href="#best-deals">Shop Best Sellers</a>
+                <a class="btn" href="{% url 'home' %}?q=Wireless">Wireless Deals</a>
+              </div>
+            </div>
+            <div class="hero-highlights" aria-label="Highlights">
+              <div class="highlight">
+                <div class="highlight-title">Bundle Savings</div>
+                <div class="highlight-sub">Discounts on combos</div>
+              </div>
+              <div class="highlight">
+                <div class="highlight-title">Quality Assured</div>
+                <div class="highlight-sub">Curated selection</div>
+              </div>
+              <div class="highlight">
+                <div class="highlight-title">Fast Delivery</div>
+                <div class="highlight-sub">Quick shipping</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="hero-slide" data-slide-index="3" aria-hidden="true">
+          <div class="hero-slide-inner" style="background-image:url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1600&q=80')">
+            <div class="hero-copy">
+              <div class="hero-kicker">Limited Time</div>
+              <h1 class="hero-title">Deals You Can’t Miss</h1>
+              <p class="hero-subtitle">Refresh your gear with top picks and flash offers.</p>
+              <div class="hero-cta-row">
+                <a class="btn primary" href="#best-deals">Get the Deals</a>
+                <a class="btn" href="{% url 'home' %}?q=Headphones">Find Headphones</a>
+              </div>
+            </div>
+            <div class="hero-highlights" aria-label="Highlights">
+              <div class="highlight">
+                <div class="highlight-title">Stock Alerts</div>
+                <div class="highlight-sub">Don’t miss out</div>
+              </div>
+              <div class="highlight">
+                <div class="highlight-title">Member Discounts</div>
+                <div class="highlight-sub">Extra savings</div>
+              </div>
+              <div class="highlight">
+                <div class="highlight-title">Secure Checkout</div>
+                <div class="highlight-sub">Protected payments</div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="hero-controls" aria-label="Carousel controls">
+        <button class="hero-control prev" type="button" aria-label="Previous slide">‹</button>
+        <div class="hero-dots" role="tablist" aria-label="Select slide">
+          <button class="dot active" type="button" data-dot-index="0" aria-label="Slide 1" aria-selected="true"></button>
+          <button class="dot" type="button" data-dot-index="1" aria-label="Slide 2" aria-selected="false"></button>
+          <button class="dot" type="button" data-dot-index="2" aria-label="Slide 3" aria-selected="false"></button>
+          <button class="dot" type="button" data-dot-index="3" aria-label="Slide 4" aria-selected="false"></button>
+        </div>
+        <button class="hero-control next" type="button" aria-label="Next slide">›</button>
       </div>
     </div>
   </section>
+
 
   <section class="categories" aria-label="Categories">
     <div class="section-head">
@@ -57,11 +176,13 @@
 
     <div class="grid">
       {% for product in products %}
-        <div class="card product-card">
+        <div class="card product-card" data-stock="{{ product.stock }}">
+
           <div class="product-media">
             {% if product.display_image_url %}
-              <img class="card-img" src="{{ product.display_image_url }}" alt="{{ product.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ product.display_image_fallback_url }}';">
+              <img class="card-img" src="{{ product.display_image_url }}" alt="{{ product.name }}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=640&h=480&q=80';">
             {% endif %}
+
           </div>
 
           <div class="card-body">
@@ -76,16 +197,39 @@
               {% endif %}
             </div>
 
-            <h3 class="card-title">{{ product.name }}</h3>
-            <div class="card-price">&#8377;{{ product.price }}</div>
+            <div class="card-topline">
+              <h3 class="card-title">{{ product.name }}</h3>
+              <div class="card-wishlist" aria-label="Add to wishlist">
+                <button type="button" class="wishlist-btn" aria-label="Wishlist">
+                  <span class="heart">❤️</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card-rating" aria-label="Rating">
+              <span class="stars">★★★★★</span>
+              <span class="rating-value">4.5</span>
+              <span class="rating-count">(120)</span>
+            </div>
+
+            <div class="card-price-row">
+              <span class="discount-badge">SAVE 25%</span>
+              <span class="card-price">&#8377;{{ product.price }}</span>
+              <span class="original-price">&#8377;{{ product.price|floatformat:0|add:300 }}</span>
+              <span class="percent-off">25% OFF</span>
+            </div>
+
             <p class="card-desc">{{ product.description|truncatewords:20 }}</p>
 
             <div class="card-actions">
+
               <form method="post" action="{% url 'cart_add' product.id %}" class="inline-form">
                 {% csrf_token %}
                 <button class="btn primary" type="submit" {% if product.stock <= 0 %}disabled{% endif %}>Add to Cart</button>
               </form>
+              <a class="btn" href="{% url 'product_detail' product.id %}">Quick View</a>
               <a class="btn" href="{% url 'product_detail' product.id %}">View Details</a>
+
             </div>
           </div>
         </div>

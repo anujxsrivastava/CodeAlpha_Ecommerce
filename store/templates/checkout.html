@@ -4,6 +4,70 @@
 {% block content %}
   <h1 class="page-title">Checkout</h1>
 
+  {% include 'checkout_steps.html' %}
+
+  {% if items %}
+    <div class="checkout-layout checkout-flow">
+      <section class="checkout-main checkout-panel">
+        <div class="section-head">
+          <h2 class="section-title">Shipping Address</h2>
+        </div>
+
+        <form method="post" action="{% url 'checkout' %}" class="checkout-form">
+          {% csrf_token %}
+          <div class="form-grid">
+            <label>
+              <span>Full Name</span>
+              <input type="text" name="full_name" value="{{ shipping_address.full_name|default:'' }}" required>
+            </label>
+            <label>
+              <span>Phone</span>
+              <input type="tel" name="phone" value="{{ shipping_address.phone|default:'' }}" required>
+            </label>
+            <label class="form-wide">
+              <span>Address</span>
+              <textarea name="address_line" rows="3" required>{{ shipping_address.address_line|default:'' }}</textarea>
+            </label>
+            <label>
+              <span>City</span>
+              <input type="text" name="city" value="{{ shipping_address.city|default:'' }}" required>
+            </label>
+            <label>
+              <span>State</span>
+              <input type="text" name="state" value="{{ shipping_address.state|default:'' }}" required>
+            </label>
+            <label>
+              <span>Pincode</span>
+              <input type="text" name="pincode" value="{{ shipping_address.pincode|default:'' }}" required>
+            </label>
+          </div>
+
+          <div class="checkout-actions">
+            <a class="btn" href="{% url 'cart_detail' %}">Back to Cart</a>
+            <button class="btn primary" type="submit">Continue to Payment</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="checkout-summary">
+        <h2 class="section-title">Order Summary</h2>
+        <p class="summary-row"><span>Subtotal</span><strong>&#8377;{{ subtotal|floatformat:2 }}</strong></p>
+        <p class="summary-row"><span>Delivery</span><strong>{% if delivery_fee %}&#8377;{{ delivery_fee|floatformat:2 }}{% else %}Free{% endif %}</strong></p>
+        <p class="summary-row"><span>Tax</span><strong>&#8377;{{ tax_amount|floatformat:2 }}</strong></p>
+        <p class="summary-total"><span>Grand Total</span><strong>&#8377;{{ total|floatformat:2 }}</strong></p>
+      </aside>
+    </div>
+  {% else %}
+    <section class="empty-state">
+      <h3>Your cart is empty</h3>
+      <p>Add products before checkout.</p>
+      <a class="btn primary" href="{% url 'home' %}">Shop Products</a>
+    </section>
+  {% endif %}
+
+  {% comment %}
+  <h1 class="page-title">Checkout</h1>
+
   {% if items %}
     <div class="checkout-layout">
       <div class="checkout-main">
@@ -35,5 +99,6 @@
   {% else %}
     <p>Your cart is empty.</p>
   {% endif %}
+  {% endcomment %}
 {% endblock %}
 

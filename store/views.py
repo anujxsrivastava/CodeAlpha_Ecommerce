@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib import messages
@@ -9,9 +10,10 @@ from django.db import transaction
 from django.db.models import F
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 
-from .models import Cart, CartItem, Order, OrderItem, Product
+from .models import Cart, CartItem, Order, OrderItem, Product, PRODUCT_IMAGE_FALLBACKS
 
 
 UserModel = get_user_model()
@@ -22,15 +24,41 @@ def _get_or_create_cart(user):
     return cart
 
 
+def _cart_items_and_totals(user):
+    cart = _get_or_create_cart(user)
+    items = list(cart.items.select_related("product").all())
+    subtotal = Decimal("0")
+
+    for item in items:
+        item.line_total = item.product.price * item.quantity
+        subtotal += item.line_total
+
+    delivery_fee = Decimal("0.00")
+    tax_amount = Decimal("0.00")
+    total = subtotal + delivery_fee + tax_amount
+
+    return {
+        "cart": cart,
+        "items": items,
+        "subtotal": subtotal,
+        "delivery_fee": delivery_fee,
+        "tax_amount": tax_amount,
+        "total": total,
+    }
+
+
 def home(request: HttpRequest) -> HttpResponse:
     products = Product.objects.all()
+
     categories = ["Electronics", "Accessories", "Gaming", "Fashion", "Books"]
     query = request.GET.get("q", "").strip()
     selected_category = request.GET.get("category", "").strip()
 
+    # Functional search by product name
     if query:
         products = products.filter(name__icontains=query)
 
+    # Optional category filter (used by category cards)
     if selected_category:
         products = products.filter(category__iexact=selected_category)
 
@@ -47,11 +75,32 @@ def home(request: HttpRequest) -> HttpResponse:
 
 
 
+
 def product_detail(request: HttpRequest, pk: int) -> HttpResponse:
     product = get_object_or_404(Product, pk=pk)
     base_products = Product.objects.exclude(pk=product.pk)
     related_products = base_products.filter(category=product.category)[:4] if product.category else Product.objects.none()
     similar_products = base_products.exclude(pk__in=related_products.values("pk"))[:4]
+    image_candidates = [
+        product.display_image_url,
+        product.display_image_fallback_url,
+        *[
+            url
+            for keyword, url in PRODUCT_IMAGE_FALLBACKS.items()
+            if keyword in f"{product.category} {product.name}".lower()
+        ],
+        *[item.display_image_url for item in list(related_products)[:2]],
+        *[item.display_image_url for item in list(similar_products)[:2]],
+    ]
+    gallery_images = []
+    for url in image_candidates:
+        if url and url not in gallery_images:
+            gallery_images.append(url)
+
+    rating_value = 4.1 + ((product.id % 8) / 10)
+    rating_count = 120 + (product.id * 37)
+    review_count = max(18, rating_count // 8)
+    estimated_delivery = timezone.localdate() + timedelta(days=3 if product.stock > 0 else 7)
 
     return render(
         request,
@@ -60,6 +109,11 @@ def product_detail(request: HttpRequest, pk: int) -> HttpResponse:
             "product": product,
             "related_products": related_products,
             "similar_products": similar_products,
+            "gallery_images": gallery_images[:5],
+            "rating_value": rating_value,
+            "rating_count": rating_count,
+            "review_count": review_count,
+            "estimated_delivery": estimated_delivery,
         },
     )
 
@@ -160,49 +214,63 @@ def checkout(request: HttpRequest) -> HttpResponse:
         messages.error(request, "Your cart is empty.")
         return redirect("cart_detail")
 
-    # Totals (simple: subtotal + fixed delivery)
-    subtotal = Decimal("0")
     for item in items:
         product = item.product
         if product.stock < item.quantity:
             messages.error(request, f"Not enough stock for {product.name}.")
             return redirect("cart_detail")
-        subtotal += product.price * item.quantity
 
-    delivery_fee = Decimal("0")
-    total = subtotal + delivery_fee
+    if request.method == "POST":
+        shipping_address = {
+            "full_name": request.POST.get("full_name", "").strip(),
+            "phone": request.POST.get("phone", "").strip(),
+            "address_line": request.POST.get("address_line", "").strip(),
+            "city": request.POST.get("city", "").strip(),
+            "state": request.POST.get("state", "").strip(),
+            "pincode": request.POST.get("pincode", "").strip(),
+        }
+
+        if not all(shipping_address.values()):
+            messages.error(request, "Please complete all shipping address fields.")
+        else:
+            request.session["checkout_shipping"] = shipping_address
+            return redirect("payment_select")
+
+    totals = _cart_items_and_totals(request.user)
 
     return render(
         request,
         "checkout.html",
         {
-            "items": items,
-            "subtotal": subtotal,
-            "delivery_fee": delivery_fee,
-            "total": total,
+            "items": totals["items"],
+            "subtotal": totals["subtotal"],
+            "delivery_fee": totals["delivery_fee"],
+            "tax_amount": totals["tax_amount"],
+            "total": totals["total"],
+            "shipping_address": request.session.get("checkout_shipping", {}),
+            "checkout_step": "shipping",
         },
     )
 
 
 @login_required(login_url="login")
 def payment_select(request: HttpRequest) -> HttpResponse:
-    cart = _get_or_create_cart(request.user)
-    items = list(cart.items.select_related("product").all())
+    totals = _cart_items_and_totals(request.user)
+    items = totals["items"]
 
     if not items:
         messages.error(request, "Your cart is empty.")
         return redirect("cart_detail")
 
-    subtotal = Decimal("0")
     for item in items:
         product = item.product
         if product.stock < item.quantity:
             messages.error(request, f"Not enough stock for {product.name}.")
             return redirect("cart_detail")
-        subtotal += product.price * item.quantity
 
-    delivery_fee = Decimal("0")
-    total = subtotal + delivery_fee
+    if not request.session.get("checkout_shipping"):
+        messages.error(request, "Add your shipping address before selecting payment.")
+        return redirect("checkout")
 
     if request.method != "POST":
         return render(
@@ -210,27 +278,89 @@ def payment_select(request: HttpRequest) -> HttpResponse:
             "payment_selection.html",
             {
                 "items": items,
-                "subtotal": subtotal,
-                "delivery_fee": delivery_fee,
-                "total": total,
+                "subtotal": totals["subtotal"],
+                "delivery_fee": totals["delivery_fee"],
+                "tax_amount": totals["tax_amount"],
+                "total": totals["total"],
+                "selected_payment": request.session.get("checkout_payment_method", "COD"),
+                "checkout_step": "payment",
             },
         )
 
     payment_method = request.POST.get("payment_method")
 
     if payment_method != "COD":
-        # Do not create order for unfinished payment methods
         messages.info(
             request,
             "Payment integration is currently under development. Please use Cash on Delivery.",
         )
         return render(request, "payment_unavailable.html")
 
-    # COD: create order
+    request.session["checkout_payment_method"] = payment_method
+    return redirect("checkout_review")
+
+
+@login_required(login_url="login")
+def checkout_review(request: HttpRequest) -> HttpResponse:
+    totals = _cart_items_and_totals(request.user)
+
+    if not totals["items"]:
+        messages.error(request, "Your cart is empty.")
+        return redirect("cart_detail")
+
+    shipping_address = request.session.get("checkout_shipping")
+    payment_method = request.session.get("checkout_payment_method")
+
+    if not shipping_address:
+        messages.error(request, "Add your shipping address before reviewing the order.")
+        return redirect("checkout")
+
+    if not payment_method:
+        messages.error(request, "Select a payment method before reviewing the order.")
+        return redirect("payment_select")
+
+    return render(
+        request,
+        "checkout_review.html",
+        {
+            "items": totals["items"],
+            "subtotal": totals["subtotal"],
+            "delivery_fee": totals["delivery_fee"],
+            "tax_amount": totals["tax_amount"],
+            "total": totals["total"],
+            "shipping_address": shipping_address,
+            "payment_method": payment_method,
+            "checkout_step": "review",
+        },
+    )
+
+
+@login_required(login_url="login")
+def place_order(request: HttpRequest) -> HttpResponse:
+    if request.method != "POST":
+        return redirect("checkout_review")
+
+    totals = _cart_items_and_totals(request.user)
+    items = totals["items"]
+    shipping_address = request.session.get("checkout_shipping")
+    payment_method = request.session.get("checkout_payment_method")
+
+    if not items:
+        messages.error(request, "Your cart is empty.")
+        return redirect("cart_detail")
+
+    if not shipping_address:
+        messages.error(request, "Add your shipping address before placing the order.")
+        return redirect("checkout")
+
+    if not payment_method:
+        messages.error(request, "Select a payment method before placing the order.")
+        return redirect("payment_select")
+
     with transaction.atomic():
         order = Order.objects.create(
             user=request.user,
-            total_amount=total,
+            total_amount=totals["total"],
             status=Order.Status.PENDING,
             payment_method=payment_method,
         )
@@ -245,9 +375,21 @@ def payment_select(request: HttpRequest) -> HttpResponse:
             )
             Product.objects.filter(pk=product.pk).update(stock=F("stock") - item.quantity)
 
-        cart.items.all().delete()
+        totals["cart"].items.all().delete()
 
-    return render(request, "order_confirmation.html", {"order": order})
+    request.session.pop("checkout_shipping", None)
+    request.session.pop("checkout_payment_method", None)
+
+    return render(
+        request,
+        "order_confirmation.html",
+        {
+            "order": order,
+            "shipping_address": shipping_address,
+            "payment_method": payment_method,
+            "checkout_step": "confirmation",
+        },
+    )
 
 
 

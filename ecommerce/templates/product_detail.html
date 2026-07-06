@@ -18,8 +18,15 @@
 
   <section class="product-detail product-page-panel">
     <div class="product-gallery">
-      <div class="product-image-frame">
-        <img class="product-img" src="{{ product.display_image_url }}" alt="{{ product.name }}" onerror="this.onerror=null;this.src='{{ product.display_image_fallback_url }}';">
+      <div class="product-image-frame product-zoom-frame" data-product-gallery>
+        <img class="product-img" src="{{ gallery_images.0 }}" alt="{{ product.name }}" onerror="this.onerror=null;this.src='{{ product.display_image_fallback_url }}';">
+      </div>
+      <div class="product-thumbnails" aria-label="Product gallery thumbnails">
+        {% for image_url in gallery_images %}
+          <button class="product-thumb {% if forloop.first %}active{% endif %}" type="button" data-gallery-src="{{ image_url }}" aria-label="View product image {{ forloop.counter }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+            <img src="{{ image_url }}" alt="" onerror="this.onerror=null;this.src='{{ product.display_image_fallback_url }}';">
+          </button>
+        {% endfor %}
       </div>
     </div>
 
@@ -28,7 +35,11 @@
         <div class="product-category">{{ product.category }}</div>
       {% endif %}
       <h1 class="product-heading">{{ product.name }}</h1>
-      <div class="product-rating" aria-label="Customer rating">Rating 4.2/5 <span>| 1,248 ratings</span></div>
+      <div class="product-rating-summary" aria-label="Customer rating">
+        <span class="product-rating-score">{{ rating_value|floatformat:1 }}</span>
+        <span class="stars" aria-hidden="true">★★★★★</span>
+        <span>{{ rating_count }} ratings | {{ review_count }} reviews</span>
+      </div>
       <div class="product-price">&#8377;{{ product.price }}</div>
       <div class="product-tax-note">Inclusive of all taxes</div>
 
@@ -40,10 +51,48 @@
 
       <p class="product-desc">{{ product.description }}</p>
 
+      <div class="service-grid" aria-label="Delivery and return information">
+        <div class="service-card">
+          <span class="service-label">Delivery</span>
+          <strong>Free standard delivery</strong>
+          <span>Secure doorstep delivery for eligible addresses.</span>
+        </div>
+        <div class="service-card">
+          <span class="service-label">Estimated Delivery</span>
+          <strong>{{ estimated_delivery|date:"D, M j" }}</strong>
+          <span>{% if product.stock > 0 %}Ships within 24 hours{% else %}Ships when stock is replenished{% endif %}</span>
+        </div>
+        <div class="service-card">
+          <span class="service-label">Return Policy</span>
+          <strong>7-day easy returns</strong>
+          <span>Replacement or refund available for eligible items.</span>
+        </div>
+      </div>
+
       <form method="post" action="{% url 'cart_add' product.id %}" class="product-buy-box">
         {% csrf_token %}
         <button class="btn primary product-cart-btn" type="submit" {% if product.stock <= 0 %}disabled{% endif %}>Add to Cart</button>
       </form>
+    </div>
+  </section>
+
+  <section class="detail-section ratings-section">
+    <div class="section-head">
+      <h2 class="section-title">Customer Ratings</h2>
+    </div>
+    <div class="ratings-layout">
+      <div class="ratings-overview">
+        <div class="ratings-score">{{ rating_value|floatformat:1 }}</div>
+        <div class="stars" aria-hidden="true">★★★★★</div>
+        <div class="muted">{{ rating_count }} ratings and {{ review_count }} reviews</div>
+      </div>
+      <div class="ratings-bars" aria-label="Rating distribution">
+        <div class="rating-bar"><span>5 star</span><b style="--rating-width:72%"></b><strong>72%</strong></div>
+        <div class="rating-bar"><span>4 star</span><b style="--rating-width:18%"></b><strong>18%</strong></div>
+        <div class="rating-bar"><span>3 star</span><b style="--rating-width:6%"></b><strong>6%</strong></div>
+        <div class="rating-bar"><span>2 star</span><b style="--rating-width:2%"></b><strong>2%</strong></div>
+        <div class="rating-bar"><span>1 star</span><b style="--rating-width:2%"></b><strong>2%</strong></div>
+      </div>
     </div>
   </section>
 

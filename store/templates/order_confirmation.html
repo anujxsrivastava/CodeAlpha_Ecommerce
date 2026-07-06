@@ -4,6 +4,36 @@
 {% block content %}
   <h1 class="page-title">Order Confirmed</h1>
 
+  {% include 'checkout_steps.html' %}
+
+  {% if order %}
+    <div class="confirmation checkout-panel">
+      <div class="confirmation-card">
+        <div class="confirmation-icon" aria-hidden="true">&#10003;</div>
+        <h2>Thank you. Your order has been placed.</h2>
+        <div class="confirmation-row"><span>Order ID</span><strong>#{{ order.id }}</strong></div>
+        <div class="confirmation-row"><span>Payment Method</span><strong>{% if payment_method == 'COD' %}Cash on Delivery{% else %}{{ payment_method }}{% endif %}</strong></div>
+        <div class="confirmation-row"><span>Total</span><strong>&#8377;{{ order.total_amount|floatformat:2 }}</strong></div>
+        <div class="confirmation-row"><span>Order Date</span><strong>{{ order.order_date }}</strong></div>
+        {% if shipping_address %}
+          <div class="confirmation-address">
+            <strong>Shipping to</strong>
+            <span>{{ shipping_address.full_name }}</span>
+            <span>{{ shipping_address.address_line }}, {{ shipping_address.city }}, {{ shipping_address.state }} - {{ shipping_address.pincode }}</span>
+          </div>
+        {% endif %}
+
+        <div class="confirmation-actions">
+          <a class="btn primary" href="{% url 'home' %}">Continue Shopping</a>
+          <a class="btn" href="{% url 'order_history' %}">View Orders</a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% comment %}
+  <h1 class="page-title">Order Confirmed</h1>
+
   {% if order %}
     <div class="confirmation">
       <div class="confirmation-card">
@@ -18,5 +48,6 @@
       </div>
     </div>
   {% endif %}
+  {% endcomment %}
 {% endblock %}
 

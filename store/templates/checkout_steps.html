@@ -1,0 +1,18 @@
+<nav class="checkout-steps" aria-label="Checkout progress">
+  <div class="checkout-step {% if checkout_step == 'shipping' %}active{% endif %} {% if checkout_step == 'payment' or checkout_step == 'review' or checkout_step == 'confirmation' %}done{% endif %}">
+    <span>1</span>
+    <strong>Shipping Address</strong>
+  </div>
+  <div class="checkout-step {% if checkout_step == 'payment' %}active{% endif %} {% if checkout_step == 'review' or checkout_step == 'confirmation' %}done{% endif %}">
+    <span>2</span>
+    <strong>Payment Method</strong>
+  </div>
+  <div class="checkout-step {% if checkout_step == 'review' %}active{% endif %} {% if checkout_step == 'confirmation' %}done{% endif %}">
+    <span>3</span>
+    <strong>Review Order</strong>
+  </div>
+  <div class="checkout-step {% if checkout_step == 'confirmation' %}active done{% endif %}">
+    <span>4</span>
+    <strong>Confirmation</strong>
+  </div>
+</nav>
