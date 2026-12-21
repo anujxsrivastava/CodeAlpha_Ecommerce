@@ -1,5 +1,7 @@
 # Django Store
 
+[![CI](https://github.com/anujxsrivastava/CodeAlpha_Ecommerce/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anujxsrivastava/CodeAlpha_Ecommerce/actions/workflows/ci.yml)
+
 A shopping app built during my CodeAlpha internship. Browse products, save items to a wishlist, edit quantities in a cart and try the checkout flow with sample data.
 
 ## Run locally
